@@ -1,9 +1,10 @@
 {
   "name": "foundryvtt-terrain-randomizer",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "A set of macros for playing with The Terrain Randomizer book with automated functions",
   "main": "terrain-randomizer.js",
   "scripts": {
+    "packs": "fvtt package pack -n terrain-randomizer-tables --in src/packs/terrain-randomizer-tables --out packs && fvtt package pack -n terrain-randomizer-macros --in src/packs/terrain-randomizer-macros --out packs",
     "copy": "mkdir -p dist && cp ./terrain-randomizer.js dist/ && cp ./README.md dist/ && cp ./CHANGELOG.md dist/ && cp ./LICENSE.md dist/ && cp ./module.json dist/ && cp ./THANKS.txt dist/ && cp -r ./packs dist/",
     "copyWin": "mkdir dist && copy module.json dist && copy terrain-randomizer.js dist && copy README.md dist && copy CHANGELOG.md dist && copy LICENSE.md dist && copy module.json dist && copy THANKS.txt dist && xcopy /Y /I packs dist\\packs",
     "zip": "npm-build-zip --source=dist --destination=.",
@@ -27,6 +28,7 @@
   },
   "homepage": "https://github.com/saif-ellafi/foundryvtt-terrain-randomizer",
   "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^3.0.5",
     "npm-build-zip": "^1.0.3"
   }
 }

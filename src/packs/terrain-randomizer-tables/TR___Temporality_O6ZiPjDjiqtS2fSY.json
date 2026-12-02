@@ -1,0 +1,168 @@
+{
+  "_id": "O6ZiPjDjiqtS2fSY",
+  "name": "TR - Temporality",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "EazLeYsmtaJ1Nlur",
+      "type": "text",
+      "name": "",
+      "description": "Permanent",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        1
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.EazLeYsmtaJ1Nlur"
+    },
+    {
+      "_id": "akXwYFrPomxUj2us",
+      "type": "text",
+      "name": "",
+      "description": "Can be Activated",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        2,
+        2
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.akXwYFrPomxUj2us"
+    },
+    {
+      "_id": "mlpW58CpqPkizUOa",
+      "type": "text",
+      "name": "",
+      "description": "Can be Disabled",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        3,
+        3
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.mlpW58CpqPkizUOa"
+    },
+    {
+      "_id": "ZqaRFaY5ws1byndv",
+      "type": "text",
+      "name": "",
+      "description": "Can be Toggled",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        4,
+        4
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.ZqaRFaY5ws1byndv"
+    },
+    {
+      "_id": "vaqH7zxvquHUPlW7",
+      "type": "text",
+      "name": "",
+      "description": "Disabled at Random",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        5,
+        5
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.vaqH7zxvquHUPlW7"
+    },
+    {
+      "_id": "lX99Qboq8u9RkxNQ",
+      "type": "text",
+      "name": "",
+      "description": "Intermittent",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        6,
+        6
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.lX99Qboq8u9RkxNQ"
+    },
+    {
+      "_id": "h8Q8HkPWkIPIUDOB",
+      "type": "text",
+      "name": "",
+      "description": "Activate on Enter Zone",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        7,
+        7
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.h8Q8HkPWkIPIUDOB"
+    },
+    {
+      "_id": "k8uMqCyTZ8XVfqav",
+      "type": "text",
+      "name": "",
+      "description": "Activate on Adjacent Zone",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        8,
+        8
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.k8uMqCyTZ8XVfqav"
+    },
+    {
+      "_id": "TYU01H9yPFlY56lD",
+      "type": "text",
+      "name": "",
+      "description": "Activated Special",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        9,
+        9
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.TYU01H9yPFlY56lD"
+    },
+    {
+      "_id": "2YIC4yKeLe4MZdh7",
+      "type": "text",
+      "name": "",
+      "description": "Only Once",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        10,
+        10
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!O6ZiPjDjiqtS2fSY.2YIC4yKeLe4MZdh7"
+    }
+  ],
+  "formula": "1d10",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!O6ZiPjDjiqtS2fSY"
+}

@@ -1,0 +1,63 @@
+{
+  "_id": "Li9suNZ0G9y2NoxZ",
+  "name": "TR - Potency",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "E2GDbh0LWnvj7qtW",
+      "type": "text",
+      "name": "",
+      "description": "Cover/Minor",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        2
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!Li9suNZ0G9y2NoxZ.E2GDbh0LWnvj7qtW"
+    },
+    {
+      "_id": "D1eLpA1ZRyzPSoqL",
+      "type": "text",
+      "name": "",
+      "description": "Blocker/Standard",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        3,
+        6
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!Li9suNZ0G9y2NoxZ.D1eLpA1ZRyzPSoqL"
+    },
+    {
+      "_id": "ah6sB7VSBqW4zfAT",
+      "type": "text",
+      "name": "",
+      "description": "Impassable/Dangerous",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        7,
+        8
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!Li9suNZ0G9y2NoxZ.ah6sB7VSBqW4zfAT"
+    }
+  ],
+  "formula": "1d8",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!Li9suNZ0G9y2NoxZ"
+}

@@ -1,0 +1,108 @@
+{
+  "_id": "mZ7BToeSLmWOR1J0",
+  "name": "TR - Subtype",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "47crpM4JhJYSzGCe",
+      "type": "text",
+      "name": "",
+      "description": "Interesting",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        1
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!mZ7BToeSLmWOR1J0.47crpM4JhJYSzGCe"
+    },
+    {
+      "_id": "NIClQ9YD7C5TzbUU",
+      "type": "text",
+      "name": "",
+      "description": "Useful",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        2,
+        2
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!mZ7BToeSLmWOR1J0.NIClQ9YD7C5TzbUU"
+    },
+    {
+      "_id": "2OtWvmlzPxEd1EWr",
+      "type": "text",
+      "name": "",
+      "description": "Mysterious",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        3,
+        3
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!mZ7BToeSLmWOR1J0.2OtWvmlzPxEd1EWr"
+    },
+    {
+      "_id": "NLVwQSxDAS48dp7f",
+      "type": "text",
+      "name": "",
+      "description": "Quest Related",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        4,
+        4
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!mZ7BToeSLmWOR1J0.NLVwQSxDAS48dp7f"
+    },
+    {
+      "_id": "4aFNZhcjHAydEgtD",
+      "type": "text",
+      "name": "",
+      "description": "Valuable",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        5,
+        5
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!mZ7BToeSLmWOR1J0.4aFNZhcjHAydEgtD"
+    },
+    {
+      "_id": "mNdwoAg5wUNBPE38",
+      "type": "text",
+      "name": "",
+      "description": "NPC Related",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        6,
+        6
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!mZ7BToeSLmWOR1J0.mNdwoAg5wUNBPE38"
+    }
+  ],
+  "formula": "1d6",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!mZ7BToeSLmWOR1J0"
+}

@@ -1,0 +1,168 @@
+{
+  "_id": "gtvb71z2npywjVJ8",
+  "name": "TR - Hazard",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "Iwl6OXypSPn3Wws3",
+      "type": "text",
+      "name": "",
+      "description": "Ongoing Damage",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        1
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.Iwl6OXypSPn3Wws3"
+    },
+    {
+      "_id": "w4HnNruGypfXvuPs",
+      "type": "text",
+      "name": "",
+      "description": "Affects Movement",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        2,
+        2
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.w4HnNruGypfXvuPs"
+    },
+    {
+      "_id": "3GX7ROgdnw0z5kTw",
+      "type": "text",
+      "name": "",
+      "description": "Mental Effect",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        3,
+        3
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.3GX7ROgdnw0z5kTw"
+    },
+    {
+      "_id": "Wx2I5IDdsSDUcNDT",
+      "type": "text",
+      "name": "",
+      "description": "Physical Effect",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        4,
+        4
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.Wx2I5IDdsSDUcNDT"
+    },
+    {
+      "_id": "q6eC1pnroqJtMsbX",
+      "type": "text",
+      "name": "",
+      "description": "Destroys Objects",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        5,
+        5
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.q6eC1pnroqJtMsbX"
+    },
+    {
+      "_id": "Vr5MM91ehwZj5l27",
+      "type": "text",
+      "name": "",
+      "description": "Drains Resource",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        6,
+        6
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.Vr5MM91ehwZj5l27"
+    },
+    {
+      "_id": "tLzYQcEYaXg2NZoA",
+      "type": "text",
+      "name": "",
+      "description": "Alters Environment",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        7,
+        7
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.tLzYQcEYaXg2NZoA"
+    },
+    {
+      "_id": "lKsG3iYgdWOYU8zV",
+      "type": "text",
+      "name": "",
+      "description": "Moves",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        8,
+        8
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.lKsG3iYgdWOYU8zV"
+    },
+    {
+      "_id": "7UcNZMMk8K32zOUJ",
+      "type": "text",
+      "name": "",
+      "description": "Hinders a Resource",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        9,
+        9
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.7UcNZMMk8K32zOUJ"
+    },
+    {
+      "_id": "eOXBP5QVcZ2qFcGg",
+      "type": "text",
+      "name": "",
+      "description": "Roll Twice",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        10,
+        10
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!gtvb71z2npywjVJ8.eOXBP5QVcZ2qFcGg"
+    }
+  ],
+  "formula": "1d10",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!gtvb71z2npywjVJ8"
+}

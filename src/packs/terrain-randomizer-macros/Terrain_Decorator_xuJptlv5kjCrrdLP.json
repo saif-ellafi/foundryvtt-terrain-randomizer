@@ -1,0 +1,15 @@
+{
+  "_id": "xuJptlv5kjCrrdLP",
+  "name": "Terrain Decorator",
+  "type": "script",
+  "img": "icons/svg/biohazard.svg",
+  "scope": "global",
+  "command": "terrainRandomizerHazardGen();",
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!macros!xuJptlv5kjCrrdLP"
+}

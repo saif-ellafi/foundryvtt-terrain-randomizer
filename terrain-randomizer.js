@@ -1,4 +1,133 @@
+const TR_MODULE = 'terrain-randomizer';
+const TR_PACK = 'terrain-randomizer.terrain-randomizer-tables';
+const TR_ZONE_COLORS = ['red', 'green', 'blue', 'purple', 'black', 'orange'];
+
 let _trInZoneGen = false;
+
+/* -------------------------------------------- */
+/*  Helpers                                     */
+/* -------------------------------------------- */
+
+function _trMessageMode() {
+    return game.settings.get('core', 'messageMode');
+}
+
+async function _trRollTotal(formula) {
+    return (await new Roll(formula).evaluate()).total;
+}
+
+function _trResultText(result) {
+    if (!result) return null;
+    if (result.type === CONST.TABLE_RESULT_TYPES.DOCUMENT)
+        return `@UUID[${result.documentUuid}]{${result.name}}`;
+    return result.description || result.name;
+}
+
+function _trSelectField(name, label, options) {
+    return `
+    <div class="form-group">
+        <label for="tr-${name}">${label}</label>
+        <div class="form-fields">
+            <select id="tr-${name}" name="${name}">${options}</select>
+        </div>
+    </div>`;
+}
+
+function _trOptions(choices, selected) {
+    const esc = foundry.utils.escapeHTML;
+    return choices.map(([value, label]) =>
+        `<option value="${esc(value)}"${value === selected ? ' selected' : ''}>${esc(label)}</option>`
+    ).join('');
+}
+
+function _trTableOptions(selected) {
+    const names = game.tables.contents.map(t => t.name).sort((a, b) => a.localeCompare(b));
+    return _trOptions([['', 'None'], ...names.map(n => [n, n])], selected);
+}
+
+async function _trDrawDescriptor(tableName) {
+    const table = tableName ? game.tables.getName(tableName) : null;
+    if (!table) return null;
+    const {results} = await table.draw({displayChat: false});
+    return _trResultText(results[0]);
+}
+
+async function _trTableLookup(tableName) {
+    const worldTable = game.tables.getName(tableName);
+    if (worldTable) return worldTable;
+    const pack = game.packs.get(TR_PACK);
+    const entry = (await pack.getIndex()).find(e => e.name === tableName);
+    return entry ? pack.getDocument(entry._id) : null;
+}
+
+async function _trRollOn(tableName) {
+    const table = await _trTableLookup(tableName);
+    if (!table) throw new Error(`Terrain Randomizer | Table "${tableName}" not found`);
+    const {results} = await table.roll();
+    return _trResultText(results[0]);
+}
+
+async function _trClearDice() {
+    await game.dice3d?.box.clearAll();
+}
+
+async function _trResetDiceScale() {
+    await _trClearDice();
+    game.dice3d?.box.scene?.scale.set(1, 1, 1);
+}
+
+async function _trDeleteMessage(message) {
+    if (message && game.messages.has(message.id)) await message.delete();
+}
+
+// Wire the "Hide Zone Dice" button, also in the chat popout and notifications
+Hooks.on('renderChatMessageHTML', (message, html) => {
+    if (!message.getFlag(TR_MODULE, 'clearDice')) return;
+    html.querySelector('button.tr-clear-dice')?.addEventListener('click', async (event) => {
+        event.preventDefault();
+        await _trClearDice();
+        await _trDeleteMessage(message);
+    });
+});
+
+/* -------------------------------------------- */
+/*  Zone Generator                              */
+/* -------------------------------------------- */
+
+const TR_ZONE_LAYOUTS = {
+    random: 'Random',
+    upTo3: 'Up to 3 Zones',
+    upTo4: 'Up to 4 Zones',
+    upTo6: 'Up to 6 Zones',
+    simple: 'Simple',
+    complex: 'Complex',
+    clutter: 'Cluttered'
+};
+
+const TR_ZONE_FORMULAS = {
+    upTo3: '1d3',
+    upTo4: '1d4',
+    upTo6: '1d6',
+    simple: '1d2+1',
+    complex: '1d4+1',
+    clutter: '1d3+3'
+};
+
+async function _trRollZoneCount(layout) {
+    if (layout !== 'random') return _trRollTotal(TR_ZONE_FORMULAS[layout]);
+    const areaSize = await _trRollTotal('1d6');
+    if (areaSize <= 3) return _trRollTotal('1d3');
+    if (areaSize <= 5) return _trRollTotal('1d4');
+    return _trRollTotal('1d6');
+}
+
+// Small zones have 2 nodes, medium 3 and large 4
+async function _trRollZoneNodes() {
+    const size = await _trRollTotal('1d6');
+    if (size === 1) return 2;
+    if (size === 6) return 4;
+    return 3;
+}
 
 async function terrainRandomizerZoneGen() {
     if (!game.dice3d) {
@@ -9,375 +138,184 @@ async function terrainRandomizerZoneGen() {
         ui.notifications.warn("Please configure 3D Dice Settings in Dice So Nice! For the First Time");
         return;
     }
+    if (!canvas.scene) {
+        ui.notifications.warn("Terrain Randomizer: please view a Scene before generating zones");
+        return;
+    }
 
-    const zoneGenDialog = `
-    <form>
+    const lastDice = game.user.getFlag(TR_MODULE, 'tr-dice-type') ?? 'd6';
+    const diceTypes = ['d2', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20'];
+    const content = [
+        _trSelectField('layout', 'Area Layout', _trOptions(Object.entries(TR_ZONE_LAYOUTS), 'random')),
+        _trSelectField('table1', 'Random Table 1', _trTableOptions(game.user.getFlag(TR_MODULE, 'tr-z-random-table-1'))),
+        _trSelectField('table2', 'Random Table 2', _trTableOptions(game.user.getFlag(TR_MODULE, 'tr-z-random-table-2'))),
+        _trSelectField('dice', 'Dice Type', _trOptions(diceTypes.map(d => [d, d]), lastDice))
+    ].join('');
 
-    <div>
-        <label for="tr-zone-count" style="margin-right:25px;">Area Layout:</label>
-        <select id="tr-zone-count" style="margin-bottom:10px;width:260px"">
-            <option value="random" selected>Random</option>
-            <option value="upTo3">Up to 3 Zones</option>
-            <option value="upTo4">Up to 4 Zones</option>
-            <option value="upTo6">Up to 6 Zones</option>
-            <option value="simple">Simple</option>
-            <option value="complex">Complex</option>
-            <option value="clutter">Cluttered</option>
-        </select>
-    </div>
-    
-    <div style="margin-bottom:5px;">
-        <label for="tr-descriptor1-table">Random Table 1:</label>
-        <select id="tr-descriptor1-table" style="width:260px;"><option>None</option></select>
-    </div>
-
-    <div style="margin-bottom:5px;">
-        <label for="tr-descriptor2-table">Random Table 2:</label>
-        <select id="tr-descriptor2-table" style="width:260px;"><option>None</option></select>
-    </div>
-    
-    <div>
-       <label for="tr-dice-type" style="margin-right:30px;">Dice Type:</label>
-        <select id="tr-dice-type" style="margin-bottom:10px;width:260px"">
-            <option value="d2">d2</option>
-            <option value="d4">d4</option>
-            <option value="d6" selected>d6</option>
-            <option value="d8">d8</option>
-            <option value="d10">d10</option>
-            <option value="d12">d12</option>
-            <option value="d20">d20</option>
-        </select> 
-    </div>
-    </form>
-    `
-    let dialogue = new Dialog({
-        title: `Zone Generator`,
-        content: zoneGenDialog,
-        render: (html) => {
-            const table1 = game.user.getFlag('terrain-randomizer', 'tr-z-random-table-1');
-            const table2 = game.user.getFlag('terrain-randomizer', 'tr-z-random-table-2');
-            _trFillHtmlTables(html, table1, table2);
-            const lastDiceType = game.user.getFlag('terrain-randomizer', 'tr-dice-type');
-            if (lastDiceType)
-                $("#tr-dice-type").val(lastDiceType);
-        },
-        buttons: {
-            submit: {
-                icon: '<i class="fas fa-dice"></i>',
-                label: 'Generate Zones',
-                callback: async (html) => {
-                    const decoTable1name = html.find("#tr-descriptor1-table").val();
-                    const decoTable2name = html.find("#tr-descriptor2-table").val();
-                    const dt = $("#tr-dice-type").val();
-                    if (decoTable1name)
-                        game.user.setFlag('terrain-randomizer', 'tr-z-random-table-1', decoTable1name);
-                    if (decoTable2name)
-                        game.user.setFlag('terrain-randomizer', 'tr-z-random-table-2', decoTable2name);
-                    game.user.setFlag('terrain-randomizer', 'tr-dice-type', dt)
-                    _trInZoneGen = true;
-                    const oldHide = game.user.getFlag('dice-so-nice', 'settings').timeBeforeHide;
-                    const oldForce = game.dice3d.box.throwingForce;
-                    // Terrain Randomizer relies on these scale values in order
-                    // to keep the dice closer to the center of the canvas
-                    const calculated = Math.log10(canvas.scene.dimensions.width)/8;
-                    game.dice3d.box.scene.scale.x = calculated;
-                    game.dice3d.box.scene.scale.y = calculated;
-                    game.dice3d.box.scene.scale.z = calculated;
-                    const zoneCount = $("#tr-zone-count").val();
-                    let content = '';
-                    let zones;
-                    switch (zoneCount) {
-                        case "random": {
-                            const areaSize = Roll.create('1d6');
-                            await areaSize.roll();
-                            if (areaSize.total <= 3) {
-                                zones = Roll.create('1d3');
-                                await zones.roll();
-                                content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            } else if (areaSize.total <= 5) {
-                                zones = Roll.create('1d4');
-                                await zones.roll();
-                                content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            } else {
-                                zones = Roll.create('1d6');
-                                await zones.roll();
-                                content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            }
-                            break;
-                        }
-                        case "upTo3": {
-                            zones = Roll.create('1d3');
-                            await zones.roll();
-                            content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            break;
-                        }
-                        case "upTo4": {
-                            zones = Roll.create('1d4');
-                            await zones.roll();
-                            content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            break;
-                        }
-                        case "upTo6": {
-                            zones = Roll.create('1d6');
-                            await zones.roll();
-                            content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            break;
-                        }
-                        case "simple": {
-                            zones = Roll.create('1d2+1');
-                            await zones.roll();
-                            content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            break;
-                        }
-                        case "complex": {
-                            zones = Roll.create('1d4+1');
-                            await zones.roll();
-                            content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            break;
-                        }
-                        case "clutter": {
-                            zones = Roll.create('1d3+3');
-                            await zones.roll();
-                            content += `<h2>Area Layout: ${zones.total} Zones</h2>`;
-                            break;
-                        }
-                    }
-
-                    async function getSize() {
-                        const size = Roll.create('1d6');
-                        await size.roll();
-                        if (size.total === 1)
-                            return 0
-                        else if (size.total === 6)
-                            return 2
-                        else
-                            return 1
-                    }
-
-                    let zoneSizes = [];
-                    for (let z = 0; z < zones.total; z++) {
-                        const zoneSize = await getSize();
-                        if (zoneSize === 0)
-                            zoneSizes.push(2)
-                        else if (zoneSize === 1)
-                            zoneSizes.push(3)
-                        else
-                            zoneSizes.push(4)
-                    }
-                    let colors = ['red', 'green', 'blue', 'purple', 'black', 'orange'];
-                    let i = 1;
-                    game.dice3d.box.clearAll();
-                    game.user.getFlag('dice-so-nice', 'settings').timeBeforeHide = 500000;
-                    game.dice3d.box.throwingForce = 'strong';
-                    game.canvas.pan({
-                        x: game.canvas.scene.dimensions.width / 2,
-                        y: game.canvas.scene.dimensions.height / 2,
-                        scale: 0
-                    });
-                    for (const z of zoneSizes) {
-                        let table1output;
-                        let table2output;
-                        table1output = (await game.tables.contents.find(t => t.name === decoTable1name?.trim())?.draw({displayChat: false}))?.results[0].getChatText();
-                        table2output = (await game.tables.contents.find(t => t.name === decoTable2name?.trim())?.draw({displayChat: false}))?.results[0].getChatText();
-                        let zoneRoll = Roll.create(`${z}${dt}`);
-                        let diceRoll = await zoneRoll.roll();
-                        diceRoll.dice[0].options.appearance = {
-                            colorset: 'custom',
-                            background: colors[i-1],
-                            outline: colors[i-1],
-                            edge: colors[i-1],
-                            system: 'standard'
-                        }
-                        game.dice3d.showForRoll(zoneRoll).then(() => Hooks.call('diceSoNiceRollComplete'));
-                        content += `<div style="color:${colors[i - 1]}">Zone ${i}: ${z === 4 ? 'Large' : z === 3 ? 'Medium' : 'Small'}
-                            (${z} nodes - score ${diceRoll.total})
-                            ${table1output ? `<div>- ${table1output}</div>` : ''}
-                            ${table2output ? `<div>- ${table2output}</div>` : ''}
-                        </div>${i < zoneSizes.length ? '<br>' : ''}`;
-                        i += 1;
-                    }
-                    const whisper = ui.chat.getData().rollMode !== 'roll' ? [game.user] : undefined;
-                    await ChatMessage.create({content: content, whisper: whisper});
-                    if (ui.controls.activeControl !== 'drawings')
-                        game.canvas.drawings.activate();
-                    Hooks.once('diceSoNiceRollComplete', async () => {
-                        if (ui.controls.activeTool === 'select')
-                            $(".control-tool[data-tool='freehand']").click();
-                        game.user.getFlag('dice-so-nice', 'settings').timeBeforeHide = oldHide;
-                        game.dice3d.box.throwingForce = oldForce;
-                        const chatMsg = new ChatMessage({
-                            content: `<div><b>Draw zones!</b></div><button>Click to Hide Zone Dice</button>`,
-                            whisper: whisper
-                        });
-                        const popOutChat = Object.values(ui.windows).find(w => w.constructor.name === 'ChatLog');
-                        if (popOutChat) {
-                            const rollingFloatingHtml = await chatMsg.getHTML();
-                            popOutChat.element.find("#chat-log").append(rollingFloatingHtml);
-                            popOutChat.scrollBottom();
-                            rollingFloatingHtml.find('button').click(() => _trClearDice(rollingFloatingHtml));
-                        }
-                        const rollingHtml = await chatMsg.getHTML();
-                        ui.chat.element.find("#chat-log").append(rollingHtml);
-                        ui.chat.scrollBottom();
-                        rollingHtml.find('button').click(() => _trClearDice(rollingHtml));
-                        // on the next roll, restart scale if we are doing anything else than generating a zone
-                        Hooks.once('diceSoNiceRollStart', () => {
-                            if (!_trInZoneGen) {
-                                game.dice3d.box.clearAll();
-                                game.dice3d.box.scene.scale.x = 1;
-                                game.dice3d.box.scene.scale.y = 1;
-                                game.dice3d.box.scene.scale.z = 1;
-                            }
-                            rollingHtml.remove();
-                        });
-                        _trInZoneGen = false;
-                    });
-                }
-            }
-        },
-        default: "submit"
-    })
-
-    dialogue.render(true)
-}
-
-function _trFillHtmlTables(html, table1, table2) {
-    const mythicTables = game.tables.contents.map(t => t.name);
-    mythicTables.sort();
-    const tableEntries1 = html.find('#tr-descriptor1-table');
-    const tableEntries2 = html.find('#tr-descriptor2-table');
-    mythicTables.forEach(t => {
-        tableEntries1.append(`<option value="${t}">${t}</option>`);
-        tableEntries2.append(`<option value="${t}">${t}</option>`);
+    const data = await foundry.applications.api.DialogV2.input({
+        window: {title: 'Zone Generator', icon: 'fa-solid fa-mountain'},
+        position: {width: 420},
+        content,
+        ok: {label: 'Generate Zones', icon: 'fa-solid fa-dice'}
     });
-    if (table1)
-        html.find("#tr-descriptor1-table").val(table1);
-    if (table2)
-        html.find("#tr-descriptor2-table").val(table2);
+    if (!data) return;
+    const {layout, table1, table2, dice} = data;
+
+    await game.user.update({
+        [`flags.${TR_MODULE}`]: {
+            'tr-z-random-table-1': table1,
+            'tr-z-random-table-2': table2,
+            'tr-dice-type': dice
+        }
+    });
+
+    const zoneCount = await _trRollZoneCount(layout);
+    const zoneNodes = [];
+    for (let z = 0; z < zoneCount; z++)
+        zoneNodes.push(await _trRollZoneNodes());
+
+    // Terrain Randomizer relies on these scale values in order
+    // to keep the dice closer to the center of the canvas
+    _trInZoneGen = true;
+    // Re-read after the user update above: flags are re-initialized as a fresh copy, and
+    // Dice So Nice reads its settings from this live copy whenever it schedules the hide
+    const dsnLive = game.user.getFlag('dice-so-nice', 'settings');
+    const box = game.dice3d.box;
+    const throwEngine = box.throwEngine ?? box;
+    const oldHide = dsnLive.timeBeforeHide;
+    const oldForce = throwEngine.throwingForce;
+    await box.clearAll();
+    const scale = Math.log10(canvas.dimensions.width) / 8;
+    box.scene?.scale.set(scale, scale, scale);
+    dsnLive.timeBeforeHide = 500000;
+    throwEngine.throwingForce = 'strong';
+    canvas.pan({
+        x: canvas.dimensions.width / 2,
+        y: canvas.dimensions.height / 2,
+        scale: 0
+    });
+
+    let messageContent = `<h2>Area Layout: ${zoneCount} Zones</h2>`;
+    const shows = [];
+    for (const [i, nodes] of zoneNodes.entries()) {
+        const color = TR_ZONE_COLORS[i];
+        const table1output = await _trDrawDescriptor(table1);
+        const table2output = await _trDrawDescriptor(table2);
+        const zoneRoll = await new Roll(`${nodes}${dice}`).evaluate();
+        zoneRoll.dice[0].options.appearance = {
+            colorset: 'custom',
+            background: color,
+            outline: color,
+            edge: color,
+            system: 'standard'
+        };
+        shows.push(game.dice3d.showForRoll(zoneRoll));
+        messageContent += `<div style="color:${color}">Zone ${i + 1}: ${nodes === 4 ? 'Large' : nodes === 3 ? 'Medium' : 'Small'}
+            (${nodes} nodes - score ${zoneRoll.total})
+            ${table1output ? `<div>- ${table1output}</div>` : ''}
+            ${table2output ? `<div>- ${table2output}</div>` : ''}
+        </div>${i < zoneNodes.length - 1 ? '<br>' : ''}`;
+    }
+
+    await ChatMessage.create({content: messageContent}, {messageMode: _trMessageMode()});
+    if (!canvas.drawings.active)
+        canvas.drawings.activate();
+
+    Promise.allSettled(shows).then(async () => {
+        if (ui.controls.tool?.name === 'select')
+            canvas.drawings.activate({tool: 'freehand'});
+        dsnLive.timeBeforeHide = oldHide;
+        throwEngine.throwingForce = oldForce;
+        const hideMessage = await ChatMessage.create({
+            content: `<div><b>Draw zones!</b></div><button type="button" class="tr-clear-dice"><i class="fa-solid fa-eraser"></i> Click to Hide Zone Dice</button>`,
+            whisper: [game.user.id],
+            flags: {[TR_MODULE]: {clearDice: true}}
+        });
+        // on the next roll, restart scale if we are doing anything else than generating a zone
+        Hooks.once('diceSoNiceRollStart', async () => {
+            if (!_trInZoneGen) await _trResetDiceScale();
+            await _trDeleteMessage(hideMessage);
+        });
+        _trInZoneGen = false;
+    });
 }
 
-function _trClearDice(chatHtml) {
-    game.dice3d.box.clearAll();
-    chatHtml.remove();
-}
+/* -------------------------------------------- */
+/*  Terrain Decorator                           */
+/* -------------------------------------------- */
 
-async function _trTableLookup(tableName) {
-    return game.tables.contents.find(t => t.name === tableName) ?? (await game.packs.get('terrain-randomizer.terrain-randomizer-tables').getDocuments()).find(t => t.name === tableName);
-}
+const TR_DECO_COUNTS = {
+    one: 'Just One',
+    simple: 'Simple (1d2)',
+    medium: 'Medium (1d4)',
+    complex: 'Complex (1d6)'
+};
+
+const TR_DECO_COUNT_FORMULAS = {
+    simple: '1d2',
+    medium: '1d4',
+    complex: '1d6'
+};
+
+const TR_DECO_TYPES = [
+    'Hazard',
+    'Block',
+    'Distraction',
+    'Hazard & Block',
+    'Hazard & Distraction',
+    'Block & Distraction',
+    'Hazard & Block & Distraction'
+];
 
 async function terrainRandomizerHazardGen() {
-    const decoGenDialog = `
-    <form>
+    const content = [
+        _trSelectField('count', 'How Many', _trOptions(Object.entries(TR_DECO_COUNTS), 'one')),
+        _trSelectField('type', 'Hazard Type', _trOptions([['table', 'Random'], ...TR_DECO_TYPES.map(t => [t, t])], 'table')),
+        _trSelectField('table1', 'Random Table 1', _trTableOptions(game.user.getFlag(TR_MODULE, 'tr-random-table-1'))),
+        _trSelectField('table2', 'Random Table 2', _trTableOptions(game.user.getFlag(TR_MODULE, 'tr-random-table-2')))
+    ].join('');
 
-    <div>
-        <label for="tr-deco-count" style="margin-right:30px;">How Many:</label>
-        <select id="tr-deco-count" style="margin-bottom:10px;width:260px"">
-            <option value="one" selected>Just One</option>
-            <option value="simple">Simple (1d2)</option>
-            <option value="medium">Medium (1d4)</option>
-            <option value="complex">Complex (1d6)</option>
-        </select>
-    </div>
+    const data = await foundry.applications.api.DialogV2.input({
+        window: {title: 'Terrain Decorator', icon: 'fa-solid fa-biohazard'},
+        position: {width: 420},
+        content,
+        ok: {label: 'Generate Decorations', icon: 'fa-solid fa-dice'}
+    });
+    if (!data) return;
+    const {count, type, table1, table2} = data;
 
-    <div>
-        <label for="tr-hazard-gen" style="margin-right:19px;">Hazard Type:</label>
-        <select id="tr-hazard-gen" style="margin-bottom:10px;width:260px"">
-            <option value="table" selected>Random</option>
-            <option value="Hazard">Hazard</option>
-            <option value="Block">Block</option>
-            <option value="Distraction">Distraction</option>
-            <option value="Hazard & Block">Hazard & Block</option>
-            <option value="Hazard & Distraction">Hazard & Distraction</option>
-            <option value="Block & Distraction">Block & Distraction</option>
-            <option value="Hazard & Block & Distraction">Hazard & Block & Distraction</option>
-        </select>
-    </div>
+    await game.user.update({
+        [`flags.${TR_MODULE}`]: {
+            'tr-random-table-1': table1,
+            'tr-random-table-2': table2
+        }
+    });
 
-    <div style="margin-bottom:5px;">
-        <label for="tr-descriptor1-table">Random Table 1:</label>
-        <select id="tr-descriptor1-table" style="width:260px;"><option>None</option></select>
-    </div>
+    const messageMode = _trMessageMode();
+    const decoCount = count === 'one' ? 1 : await _trRollTotal(TR_DECO_COUNT_FORMULAS[count]);
+    await ChatMessage.create({content: `Generating ${decoCount} Decorations!`}, {messageMode});
 
-    <div style="margin-bottom:5px;">
-        <label for="tr-descriptor2-table">Random Table 2:</label>
-        <select id="tr-descriptor2-table" style="width:260px;"><option>None</option></select>
-    </div>
-
-    </form>
-    `
-    let dialogue = new Dialog({
-        title: `Terrain Decorator`,
-        content: decoGenDialog,
-        render: (html) => {
-            const table1 = game.user.getFlag('terrain-randomizer', 'tr-random-table-1');
-            const table2 = game.user.getFlag('terrain-randomizer', 'tr-random-table-2');
-            _trFillHtmlTables(html, table1, table2);
-        },
-        buttons: {
-            submit: {
-                icon: '<i class="fas fa-dice"></i>',
-                label: 'Generate Decorations',
-                callback: async (html) => {
-                    const whisper = ui.chat.getData().rollMode !== 'roll' ? [game.user] : undefined;
-                    let decoCount;
-                    const decoCountChoice = html.find("#tr-deco-count").val();
-                    switch (decoCountChoice) {
-                        case 'one': {
-                            decoCount = 1;
-                            break;
-                        }
-                        case 'simple': {
-                            decoCount = (await Roll.create('1d2').roll({async: true})).total;
-                            break;
-                        }
-                        case 'medium': {
-                            decoCount = (await Roll.create('1d4').roll({async: true})).total;
-                            break;
-                        }
-                        case 'complex': {
-                            decoCount = (await Roll.create('1d6').roll({async: true})).total;
-                            break;
-                        }
-                    }
-
-                    const decoTypeChoice = html.find("#tr-hazard-gen").val();
-                    const decoTable1name = html.find("#tr-descriptor1-table").val();
-                    const decoTable2name = html.find("#tr-descriptor2-table").val();
-                    if (decoTable1name)
-                        game.user.setFlag('terrain-randomizer', 'tr-random-table-1', decoTable1name);
-                    if (decoTable2name)
-                        game.user.setFlag('terrain-randomizer', 'tr-random-table-2', decoTable2name);
-
-                    let i = 0;
-                    ChatMessage.create({content: `Generating ${decoCount} Decorations!`, whisper: whisper});
-                    while (i < decoCount) {
-                        i += 1;
-                        let decoType;
-                        if (!decoTypeChoice || decoTypeChoice === 'table')
-                            decoType = (await (await _trTableLookup('TR - Type')).roll()).results[0].getChatText();
-                        else
-                            decoType = decoTypeChoice;
-                        let table1output;
-                        let table2output;
-                        table1output = (await game.tables.contents.find(t => t.name === decoTable1name?.trim())?.draw({displayChat: false}))?.results[0].getChatText();
-                        table2output = (await game.tables.contents.find(t => t.name === decoTable2name?.trim())?.draw({displayChat: false}))?.results[0].getChatText();
-                        ChatMessage.create({content: `
-                        <h2>Zone Decoration (${i})</h2>
-                        <div><u>${decoType}</u></div>
-                        <div><b>Affects</b>: ${(await (await _trTableLookup('TR - AoE')).roll()).results[0].getChatText()}</div>
-                        <div><b>With potency</b>: ${(await (await _trTableLookup('TR - Potency')).roll()).results[0].getChatText()}</div>
-                        <div><b>That triggers</b>: ${(await (await _trTableLookup('TR - Temporality')).roll()).results[0].getChatText()}</div>
-                        ${decoType.toLowerCase().includes('distraction') ? `<div><b>Distraction Type</b>: ${(await (await _trTableLookup('TR - Subtype')).roll()).results[0].getChatText()}</div>` : ''}
-                        ${decoType.toLowerCase().includes('hazard') ? `<div><b>Hazard Special</b>: ${(await (await _trTableLookup('TR - Hazard')).roll()).results[0].getChatText()}</div>` : ''}
-                        ${table1output ? `<div>- ${table1output}</div>` : ''}
-                        ${table2output ? `<div>- ${table2output}</div>` : ''}
-                    `, whisper: whisper})
-                    }
-                }
-            }
-        },
-        default: "submit"
-    })
-
-    dialogue.render(true)
+    for (let i = 1; i <= decoCount; i++) {
+        const decoType = type === 'table' ? await _trRollOn('TR - Type') : type;
+        const lowerType = decoType.toLowerCase();
+        const affects = await _trRollOn('TR - AoE');
+        const potency = await _trRollOn('TR - Potency');
+        const triggers = await _trRollOn('TR - Temporality');
+        const subtype = lowerType.includes('distraction') ? await _trRollOn('TR - Subtype') : null;
+        const hazard = lowerType.includes('hazard') ? await _trRollOn('TR - Hazard') : null;
+        const table1output = await _trDrawDescriptor(table1);
+        const table2output = await _trDrawDescriptor(table2);
+        await ChatMessage.create({
+            content: `
+            <h2>Zone Decoration (${i})</h2>
+            <div><u>${decoType}</u></div>
+            <div><b>Affects</b>: ${affects}</div>
+            <div><b>With potency</b>: ${potency}</div>
+            <div><b>That triggers</b>: ${triggers}</div>
+            ${subtype ? `<div><b>Distraction Type</b>: ${subtype}</div>` : ''}
+            ${hazard ? `<div><b>Hazard Special</b>: ${hazard}</div>` : ''}
+            ${table1output ? `<div>- ${table1output}</div>` : ''}
+            ${table2output ? `<div>- ${table2output}</div>` : ''}`
+        }, {messageMode});
+    }
 }

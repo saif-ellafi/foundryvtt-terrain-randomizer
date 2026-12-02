@@ -1,3 +1,10 @@
+### 1.7.0
+* Support for Foundry V14 (V14 only, use 1.6.1 for V12)
+* Compendium packs migrated to LevelDB, sources kept in src/packs
+* Dialogs migrated to DialogV2
+* Chat output now follows the selected message mode
+* "Hide Zone Dice" is now a chat message whispered to yourself, so it also shows in notifications and popout chat
+
 ### 1.6.1
 * Proper support for Foundry V12
 

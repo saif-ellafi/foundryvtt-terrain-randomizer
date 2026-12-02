@@ -1,0 +1,48 @@
+{
+  "_id": "Nnw4WyXBBxMjfK0K",
+  "name": "TR - AoE",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "iGEDGIphZydQti7w",
+      "type": "text",
+      "name": "",
+      "description": "Global",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        1
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!Nnw4WyXBBxMjfK0K.iGEDGIphZydQti7w"
+    },
+    {
+      "_id": "KlCmbpals4PbOHQM",
+      "type": "text",
+      "name": "",
+      "description": "Zone",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        2,
+        6
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!Nnw4WyXBBxMjfK0K.KlCmbpals4PbOHQM"
+    }
+  ],
+  "formula": "1d6",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!Nnw4WyXBBxMjfK0K"
+}

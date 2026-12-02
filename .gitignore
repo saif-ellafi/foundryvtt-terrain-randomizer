@@ -4,3 +4,6 @@ dist
 *.zip
 .idea
 .DS_Store
+packs/**/LOCK
+packs/**/LOG
+packs/**/LOG.old

@@ -1,0 +1,15 @@
+{
+  "_id": "DHXy0cFVZtcQ9eE3",
+  "name": "Zone Generator",
+  "type": "script",
+  "img": "icons/svg/mountain.svg",
+  "scope": "global",
+  "command": "terrainRandomizerZoneGen();",
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!macros!DHXy0cFVZtcQ9eE3"
+}

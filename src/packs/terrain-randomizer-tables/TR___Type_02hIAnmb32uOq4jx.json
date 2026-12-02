@@ -1,0 +1,123 @@
+{
+  "_id": "02hIAnmb32uOq4jx",
+  "name": "TR - Type",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "Ggio2lVGG4BZ6Caz",
+      "type": "text",
+      "name": "",
+      "description": "Hazard",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        2
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.Ggio2lVGG4BZ6Caz"
+    },
+    {
+      "_id": "oEsmVGwW8tXkqdN1",
+      "type": "text",
+      "name": "",
+      "description": "Block",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        3,
+        4
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.oEsmVGwW8tXkqdN1"
+    },
+    {
+      "_id": "xbTQ543GYnWKXYpr",
+      "type": "text",
+      "name": "",
+      "description": "Distraction",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        5,
+        6
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.xbTQ543GYnWKXYpr"
+    },
+    {
+      "_id": "iKMirx5eVm8kzgGD",
+      "type": "text",
+      "name": "",
+      "description": "Hazard & Block",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        7,
+        7
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.iKMirx5eVm8kzgGD"
+    },
+    {
+      "_id": "P5Nc4GuQxCu4NIJH",
+      "type": "text",
+      "name": "",
+      "description": "Hazard & Distraction",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        8,
+        8
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.P5Nc4GuQxCu4NIJH"
+    },
+    {
+      "_id": "xzf4eir3rDLY8fJ8",
+      "type": "text",
+      "name": "",
+      "description": "Block & Distraction",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        9,
+        9
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.xzf4eir3rDLY8fJ8"
+    },
+    {
+      "_id": "71SQwA7oPyUkmz58",
+      "type": "text",
+      "name": "",
+      "description": "Hazard & Block & Distraction",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        10,
+        10
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!02hIAnmb32uOq4jx.71SQwA7oPyUkmz58"
+    }
+  ],
+  "formula": "1d10",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!02hIAnmb32uOq4jx"
+}

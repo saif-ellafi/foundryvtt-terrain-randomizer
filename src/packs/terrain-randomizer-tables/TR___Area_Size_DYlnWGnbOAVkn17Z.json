@@ -1,0 +1,63 @@
+{
+  "_id": "DYlnWGnbOAVkn17Z",
+  "name": "TR - Area Size",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "",
+  "results": [
+    {
+      "_id": "9JHyfu8dneONsy4x",
+      "type": "text",
+      "name": "",
+      "description": "Small",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        1,
+        1
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!DYlnWGnbOAVkn17Z.9JHyfu8dneONsy4x"
+    },
+    {
+      "_id": "Om8cEutyHOhLrYR2",
+      "type": "text",
+      "name": "",
+      "description": "Medium",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        2,
+        2
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!DYlnWGnbOAVkn17Z.Om8cEutyHOhLrYR2"
+    },
+    {
+      "_id": "0zcQpvLP5nysc7cb",
+      "type": "text",
+      "name": "",
+      "description": "Large",
+      "img": "icons/svg/d20-black.svg",
+      "weight": 1,
+      "range": [
+        3,
+        3
+      ],
+      "drawn": false,
+      "flags": {},
+      "_key": "!tables.results!DYlnWGnbOAVkn17Z.0zcQpvLP5nysc7cb"
+    }
+  ],
+  "formula": "1d3",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_key": "!tables!DYlnWGnbOAVkn17Z"
+}

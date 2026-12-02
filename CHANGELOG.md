@@ -3,6 +3,7 @@
 * Compendium packs migrated to LevelDB, sources kept in src/packs
 * Dialogs migrated to DialogV2
 * Chat output now follows the selected message mode
+* Zone dice numbers are now readable (white with black outline) instead of blending into the die color
 * "Hide Zone Dice" is now a chat message whispered to yourself, so it also shows in notifications and popout chat
 
 ### 1.6.1

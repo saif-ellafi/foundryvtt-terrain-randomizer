@@ -204,8 +204,9 @@ async function terrainRandomizerZoneGen() {
         const zoneRoll = await new Roll(`${nodes}${dice}`).evaluate();
         zoneRoll.dice[0].options.appearance = {
             colorset: 'custom',
+            foreground: '#FFFFFF',
             background: color,
-            outline: color,
+            outline: '#000000',
             edge: color,
             system: 'standard'
         };
